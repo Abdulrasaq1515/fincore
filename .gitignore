@@ -1,4 +1,6 @@
 # secrets
+.env
+config.bat
 
 # build
 target/
@@ -7,9 +9,9 @@ target/
 # IDE
 .idea/
 *.iml
+.vscode/
 
 # OS
 .DS_Store
 Thumbs.db
-config.bat
 node_modules
