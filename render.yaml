@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: fincore-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: fincore-postgres
+          property: connectionString
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: fincore-postgres
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: fincore-postgres
+          property: password
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: fincore-postgres
+          property: database
+      - key: SPRING_DATA_REDIS_URL
+        fromService:
+          name: fincore-redis
+          type: redis
+          property: connectionString
+      - key: RABBITMQ_HOST
+        value: "your-cloudamqp-host"        # replace with CloudAMQP host
+      - key: RABBITMQ_PORT
+        value: "5672"
+      - key: RABBITMQ_USER
+        sync: false                          # set in Render dashboard
+      - key: RABBITMQ_PASS
+        sync: false                          # set in Render dashboard
+      - key: JWT_SECRET
+        sync: false                          # set in Render dashboard — min 32 chars
+      - key: JWT_EXPIRATION_MS
+        value: "3600000"
+
+databases:
+  - name: fincore-postgres
+    databaseName: fincore
+    plan: free
+
+  - name: fincore-redis
+    type: redis
+    plan: free
+    ipAllowList: []

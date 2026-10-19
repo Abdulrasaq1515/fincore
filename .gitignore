@@ -1,0 +1,15 @@
+# secrets
+
+# build
+target/
+*.jar
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+config.bat
+node_modules
