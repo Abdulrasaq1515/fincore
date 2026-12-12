@@ -1,6 +1,6 @@
 package com.fincore.fraud;
 
-import com.fincore.transfer.TransferRequest;
+import com.fincore.dto.TransferRequest;
 
 import java.util.UUID;
 

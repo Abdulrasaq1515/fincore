@@ -1,8 +1,8 @@
 package com.fincore.fraud.rules;
 
+import com.fincore.dto.TransferRequest;
 import com.fincore.fraud.FraudResult;
 import com.fincore.fraud.FraudRule;
-import com.fincore.transfer.TransferRequest;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

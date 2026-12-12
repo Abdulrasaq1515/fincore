@@ -1,14 +1,17 @@
 package com.fincore.reconciliation;
 
-import com.fincore.compliance.AuditService;
-import com.fincore.payment.*;
+import com.fincore.model.PaymentStatus;
+import com.fincore.model.PaymentTransaction;
+import com.fincore.payment.PspSettlementRecord;
+import com.fincore.payment.PspSettlementService;
+import com.fincore.repository.PaymentTransactionRepository;
+import com.fincore.service.AuditService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -27,16 +30,6 @@ public class ReconciliationJob {
 
     private static final List<String> PSP_NAMES = List.of("paystack", "flutterwave");
 
-    /**
-     * Nightly reconciliation at 01:00 AM.
-     *
-     * Steps:
-     * 1. Fetch yesterday's settlement reports from all PSPs
-     * 2. For each PSP settlement record, find our matching transaction
-     * 3. Compare amount and status — log any mismatch
-     * 4. Flag any COMPLETED transactions we have that don't appear in the PSP report
-     * 5. Flag any PENDING transactions older than 1 hour
-     */
     @Scheduled(cron = "0 0 1 * * *")
     @Transactional
     public void reconcile() {
@@ -53,7 +46,6 @@ public class ReconciliationJob {
             results.addAll(reconcilePsp(pspName, yesterday, today));
         }
 
-        // Step 5: flag stale PENDING transactions regardless of PSP
         results.addAll(flagStalePending());
 
         long mismatches = results.stream().filter(ReconciliationResult::isMismatch).count();
@@ -73,7 +65,6 @@ public class ReconciliationJob {
             return List.of();
         }
 
-        // Index our COMPLETED transactions by pspReference for O(1) lookup
         List<PaymentTransaction> ourTxs = paymentTxRepository
             .findByPspNameAndCreatedAtBetween(pspName, from, to);
         Map<String, PaymentTransaction> ourByPspRef = ourTxs.stream()
@@ -82,12 +73,10 @@ public class ReconciliationJob {
 
         List<ReconciliationResult> results = new ArrayList<>();
 
-        // Compare each PSP record against ours
         for (PspSettlementRecord settlement : settlements) {
             PaymentTransaction ourTx = ourByPspRef.get(settlement.pspReference());
 
             if (ourTx == null) {
-                // PSP settled something we don't have
                 ReconciliationResult r = new ReconciliationResult(
                     null, pspName, settlement.pspReference(),
                     ReconciliationResult.MismatchType.MISSING_FROM_OUR_RECORDS,
@@ -100,7 +89,6 @@ public class ReconciliationJob {
                 continue;
             }
 
-            // Remove from map — what's left after loop are transactions PSP didn't settle
             ourByPspRef.remove(settlement.pspReference());
 
             ReconciliationResult r = compareRecord(ourTx, settlement);
@@ -112,7 +100,6 @@ public class ReconciliationJob {
             results.add(r);
         }
 
-        // Anything still in ourByPspRef was not in the PSP report
         for (PaymentTransaction missing : ourByPspRef.values()) {
             if (missing.getStatus() == PaymentStatus.COMPLETED) {
                 ReconciliationResult r = new ReconciliationResult(
@@ -131,7 +118,6 @@ public class ReconciliationJob {
     }
 
     private ReconciliationResult compareRecord(PaymentTransaction ourTx, PspSettlementRecord settlement) {
-        // Amount check
         if (ourTx.getAmount().compareTo(settlement.settledAmount()) != 0) {
             String detail = String.format("Amount mismatch: we have %s, PSP settled %s",
                 ourTx.getAmount(), settlement.settledAmount());
@@ -139,7 +125,6 @@ public class ReconciliationJob {
                 ReconciliationResult.MismatchType.AMOUNT_MISMATCH, detail);
         }
 
-        // Status check — PSP says failed/pending but we say COMPLETED
         boolean pspSuccess = "success".equalsIgnoreCase(settlement.status());
         if (ourTx.getStatus() == PaymentStatus.COMPLETED && !pspSuccess) {
             String detail = "We show COMPLETED but PSP reports status=" + settlement.status();

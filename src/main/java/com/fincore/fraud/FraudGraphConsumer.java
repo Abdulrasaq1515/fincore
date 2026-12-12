@@ -1,7 +1,7 @@
 package com.fincore.fraud;
 
-import com.fincore.compliance.AuditService;
 import com.fincore.config.RabbitConfig;
+import com.fincore.service.AuditService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;

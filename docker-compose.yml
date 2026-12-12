@@ -17,6 +17,7 @@ services:
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASS}
       FINCORE_JWT_SECRET: ${JWT_SECRET}
       FINCORE_JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS}
+      FRAUD_VELOCITY_MAX_PER_HOUR: 200
     depends_on:
       postgres:
         condition: service_healthy

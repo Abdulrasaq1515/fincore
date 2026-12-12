@@ -1,7 +1,7 @@
 package com.fincore.fraud;
 
 import com.fincore.config.RabbitConfig;
-import com.fincore.transfer.TransferRequest;
+import com.fincore.dto.TransferRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.scheduling.annotation.Async;

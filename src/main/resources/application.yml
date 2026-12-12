@@ -25,6 +25,9 @@ fincore:
   jwt:
     secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+  fraud:
+    velocity:
+      max-per-hour: ${FRAUD_VELOCITY_MAX_PER_HOUR:20}
 
 resilience4j:
   circuitbreaker:

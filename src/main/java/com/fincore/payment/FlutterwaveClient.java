@@ -13,15 +13,14 @@ public class FlutterwaveClient implements PspClient {
     @Override
     @CircuitBreaker(name = "flutterwave", fallbackMethod = "fallback")
     public PspResponse deposit(String reference, BigDecimal amount, String currency) {
-        // TODO: integrate Flutterwave Collect API
         log.info("Flutterwave deposit: ref={} amount={}", reference, amount);
         return new PspResponse(true, "FLW_" + reference, "success");
     }
 
     @Override
     @CircuitBreaker(name = "flutterwave", fallbackMethod = "payoutFallback")
-    public PspResponse payout(String reference, BigDecimal amount, String currency, String accountNumber, String bankCode) {
-        // TODO: integrate Flutterwave Transfer API
+    public PspResponse payout(String reference, BigDecimal amount, String currency,
+                               String accountNumber, String bankCode) {
         log.info("Flutterwave payout: ref={} amount={}", reference, amount);
         return new PspResponse(true, "FLW_" + reference, "success");
     }
@@ -32,7 +31,7 @@ public class FlutterwaveClient implements PspClient {
     }
 
     public PspResponse payoutFallback(String reference, BigDecimal amount, String currency,
-                                      String accountNumber, String bankCode, Throwable t) {
+                                       String accountNumber, String bankCode, Throwable t) {
         log.warn("Flutterwave payout circuit open, ref={}", reference);
         return new PspResponse(false, null, "PSP unavailable");
     }

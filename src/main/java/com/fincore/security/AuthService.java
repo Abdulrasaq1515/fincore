@@ -1,5 +1,7 @@
 package com.fincore.security;
 
+import com.fincore.model.UserCredentials;
+import com.fincore.repository.UserCredentialsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
